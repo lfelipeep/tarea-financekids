@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Kids · Arquitectura Web & Protocolos</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Nunito:wght@600;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:   #0d1b2a;
+  --navy2:  #142338;
+  --green:  #00d084;
+  --green2: #00a86b;
+  --gold:   #ffc947;
+  --red:    #ff5c5c;
+  --blue:   #4dabf7;
+  --purple: #b197fc;
+  --orange: #ff9f43;
+  --dim:    rgba(255,255,255,.06);
+  --border: rgba(255,255,255,.1);
+  --text:   #e8f4f0;
+  --muted:  #7a9e8e;
+  --mono:   'JetBrains Mono', monospace;
+  --sans:   'Nunito', sans-serif;
+  --display:'Fredoka One', cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--sans);background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── HEADER ─────────────────────────────── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 32px;
+  background:rgba(0,0,0,.3);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:100;
+}
+.logo{font-family:var(--display);font-size:1.4rem;color:var(--green);display:flex;align-items:center;gap:8px;}
+.badge{background:var(--green);color:var(--navy);font-size:.7rem;font-weight:900;padding:3px 10px;border-radius:50px;letter-spacing:.06em;}
+.header-tag{font-family:var(--mono);font-size:.75rem;color:var(--muted);background:var(--dim);padding:4px 12px;border-radius:6px;border:1px solid var(--border);}
+
+/* ── HERO ────────────────────────────────── */
+.hero{
+  padding:56px 32px 40px;
+  text-align:center;
+  background:radial-gradient(ellipse at 50% 0%, rgba(0,208,132,.12) 0%, transparent 70%);
+  border-bottom:1px solid var(--border);
+}
+.hero-eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;color:var(--green);text-transform:uppercase;margin-bottom:12px;}
+.hero-title{font-family:var(--display);font-size:2.6rem;color:#fff;line-height:1.1;margin-bottom:12px;}
+.hero-title span{color:var(--green);}
+.hero-sub{color:var(--muted);font-size:.95rem;font-weight:600;max-width:500px;margin:0 auto 28px;}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.pill{
+  background:var(--dim);border:1px solid var(--border);
+  border-radius:50px;padding:5px 14px;
+  font-family:var(--mono);font-size:.72rem;color:var(--muted);
+  transition:.2s;cursor:default;
+}
+.pill:hover{border-color:var(--green);color:var(--green);}
+
+/* ── TABS ────────────────────────────────── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 32px;overflow-x:auto;}
+.tab{
+  padding:14px 22px;font-weight:800;font-size:.85rem;
+  border:none;background:none;color:var(--muted);cursor:pointer;
+  border-bottom:3px solid transparent;transition:.2s;white-space:nowrap;
+}
+.tab.active{color:var(--green);border-bottom-color:var(--green);}
+.tab:hover:not(.active){color:var(--text);}
+
+/* ── SECTIONS ────────────────────────────── */
+.section{display:none;padding:32px;max-width:1100px;margin:0 auto;}
+.section.active{display:block;}
+
+.section-title{
+  font-family:var(--display);font-size:1.5rem;color:#fff;
+  margin-bottom:6px;display:flex;align-items:center;gap:10px;
+}
+.section-sub{color:var(--muted);font-size:.85rem;font-weight:600;margin-bottom:28px;}
+
+/* ── CARDS ───────────────────────────────── */
+.card{
+  background:var(--navy2);border:1px solid var(--border);
+  border-radius:16px;padding:22px 24px;margin-bottom:20px;
+}
+.card-title{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;}
+
+/* ── 1. CLIENTE-SERVIDOR ─────────────────── */
+.cs-flow{
+  display:flex;align-items:center;gap:0;
+  overflow-x:auto;padding:10px 0;
+}
+.cs-box{
+  background:var(--dim);border:2px solid var(--border);
+  border-radius:14px;padding:20px 22px;text-align:center;
+  min-width:130px;flex-shrink:0;
+}
+.cs-box.client{border-color:var(--blue);}
+.cs-box.server{border-color:var(--green);}
+.cs-box.db{border-color:var(--purple);}
+.cs-icon{font-size:2.4rem;margin-bottom:6px;}
+.cs-label{font-family:var(--mono);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;}
+.cs-sub{font-size:.7rem;color:var(--muted);margin-top:3px;}
+
+.arrow-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px;flex-shrink:0;}
+.arrow-line{
+  display:flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:.68rem;
+  white-space:nowrap;
+}
+.arrow-line.req{color:var(--blue);}
+.arrow-line.res{color:var(--green);}
+.arr-svg{width:60px;height:16px;}
+
+/* ── ANIMATE REQUEST ─────────────────────── */
+.demo-btn{
+  background:var(--green);color:var(--navy);
+  border:none;border-radius:10px;padding:10px 20px;
+  font-family:var(--mono);font-weight:700;font-size:.82rem;
+  cursor:pointer;transition:.15s;letter-spacing:.04em;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.demo-btn:hover{background:var(--green2);transform:translateY(-1px);}
+.demo-btn:active{transform:translateY(1px);}
+.demo-btn.secondary{background:var(--dim);color:var(--text);border:1px solid var(--border);}
+
+.packet{
+  width:14px;height:14px;border-radius:3px;
+  background:var(--blue);position:absolute;
+  top:50%;transform:translateY(-50%);
+  display:none;
+}
+.flow-track{position:relative;height:16px;width:100%;margin:8px 0;}
+
+/* ── VERB BADGES ─────────────────────────── */
+.verb-grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+.verb-badge{
+  padding:8px 16px;border-radius:8px;
+  font-family:var(--mono);font-weight:700;font-size:.85rem;
+  cursor:pointer;transition:.15s;border:2px solid transparent;
+}
+.verb-badge:hover{filter:brightness(1.2);transform:translateY(-2px);}
+.verb-badge.GET    {background:rgba(77,171,247,.15);color:var(--blue);border-color:rgba(77,171,247,.3);}
+.verb-badge.POST   {background:rgba(0,208,132,.15);color:var(--green);border-color:rgba(0,208,132,.3);}
+.verb-badge.PUT    {background:rgba(255,159,67,.15);color:var(--orange);border-color:rgba(255,159,67,.3);}
+.verb-badge.DELETE {background:rgba(255,92,92,.15);color:var(--red);border-color:rgba(255,92,92,.3);}
+.verb-badge.PATCH  {background:rgba(177,151,252,.15);color:var(--purple);border-color:rgba(177,151,252,.3);}
+
+.verb-detail{
+  background:var(--dim);border:1px solid var(--border);
+  border-radius:12px;padding:18px 20px;
+  font-size:.88rem;line-height:1.6;
+  display:none;
+}
+.verb-detail.show{display:block;animation:fadeSlide .2s ease;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.verb-detail pre{
+  font-family:var(--mono);font-size:.78rem;
+  background:rgba(0,0,0,.4);border-radius:8px;
+  padding:14px;margin-top:10px;
+  border-left:3px solid var(--green);
+  overflow-x:auto;
+  white-space:pre;
+}
+.kw{color:var(--blue);}
+.str{color:var(--gold);}
+.num{color:var(--orange);}
+.cmt{color:var(--muted);}
+.ok{color:var(--green);}
+.err{color:var(--red);}
+
+/* ── STATUS CODES ────────────────────────── */
+.status-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+.status-card{
+  background:var(--dim);border:1px solid var(--border);
+  border-radius:12px;padding:14px;cursor:pointer;transition:.15s;
+}
+.status-card:hover{transform:translateY(-2px);border-color:var(--green);}
+.status-num{font-family:var(--mono);font-size:1.4rem;font-weight:700;margin-bottom:4px;}
+.status-name{font-size:.75rem;font-weight:800;color:var(--muted);}
+.status-card.s2{border-left:3px solid var(--green);}  .status-card.s2 .status-num{color:var(--green);}
+.status-card.s4{border-left:3px solid var(--red);}    .status-card.s4 .status-num{color:var(--red);}
+.status-card.s5{border-left:3px solid var(--orange);} .status-card.s5 .status-num{color:var(--orange);}
+.status-card.s3{border-left:3px solid var(--gold);}   .status-card.s3 .status-num{color:var(--gold);}
+
+.status-popup{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:var(--navy2);border:1px solid var(--border);
+  border-radius:18px;padding:28px;z-index:999;
+  max-width:360px;width:90%;
+  display:none;box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+.status-popup.show{display:block;animation:fadeSlide .2s ease;}
+.sp-code{font-family:var(--mono);font-size:2.4rem;font-weight:700;margin-bottom:6px;}
+.sp-name{font-size:1.05rem;font-weight:900;margin-bottom:8px;}
+.sp-desc{font-size:.85rem;color:var(--muted);line-height:1.5;}
+.sp-example{
+  font-family:var(--mono);font-size:.76rem;
+  background:rgba(0,0,0,.4);border-radius:8px;
+  padding:10px 14px;margin-top:12px;color:var(--gold);
+  border-left:3px solid var(--gold);
+}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:998;display:none;}
+.overlay.show{display:block;}
+.btn-close{
+  position:absolute;top:14px;right:16px;
+  background:none;border:none;color:var(--muted);
+  font-size:1.3rem;cursor:pointer;
+}
+.btn-close:hover{color:var(--text);}
+
+/* ── DEVTOOLS SIMULATOR ───────────────────── */
+.devtools{
+  background:#1a1a2e;border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;font-family:var(--mono);
+}
+.devtools-bar{
+  background:#16213e;display:flex;align-items:center;gap:10px;
+  padding:8px 14px;border-bottom:1px solid var(--border);
+}
+.devtools-dot{width:11px;height:11px;border-radius:50%;}
+.devtools-tabs{display:flex;gap:2px;margin-left:10px;}
+.devtools-tab{
+  padding:4px 12px;font-size:.72rem;color:var(--muted);
+  border-radius:4px;cursor:pointer;
+}
+.devtools-tab.act{background:rgba(255,255,255,.08);color:var(--text);}
+.dt-toolbar{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.dt-filter{
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:6px;padding:4px 10px;color:var(--text);
+  font-family:var(--mono);font-size:.72rem;width:180px;
+}
+.dt-filter::placeholder{color:var(--muted);}
+.dt-btn{
+  padding:4px 10px;border-radius:6px;border:none;
+  font-family:var(--mono);font-size:.7rem;
+  cursor:pointer;background:var(--dim);color:var(--muted);
+}
+.dt-btn:hover{color:var(--text);}
+
+.dt-header{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;
+  gap:8px;padding:6px 14px;
+  font-size:.65rem;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.08em;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.dt-rows{max-height:220px;overflow-y:auto;}
+.dt-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;
+  gap:8px;padding:6px 14px;font-size:.72rem;
+  border-bottom:1px solid rgba(255,255,255,.03);
+  cursor:pointer;transition:.1s;align-items:center;
+}
+.dt-row:hover{background:rgba(255,255,255,.04);}
+.dt-row.selected{background:rgba(77,171,247,.08);border-left:2px solid var(--blue);}
+.dt-name{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dt-method{font-weight:700;}
+.dt-status-ok{color:var(--green);}
+.dt-status-err{color:var(--red);}
+.dt-type{color:var(--muted);}
+.dt-size{color:var(--muted);}
+.dt-time{color:var(--muted);}
+
+.dt-detail{
+  border-top:1px solid var(--border);padding:14px;
+  display:none;
+}
+.dt-detail.show{display:block;}
+.dt-detail-tabs{display:flex;gap:6px;margin-bottom:12px;}
+.dt-dtab{padding:4px 10px;border-radius:6px;font-size:.72rem;cursor:pointer;color:var(--muted);}
+.dt-dtab.act{background:rgba(255,255,255,.08);color:var(--text);}
+.dt-code{
+  font-size:.72rem;background:rgba(0,0,0,.4);
+  border-radius:8px;padding:12px;
+  overflow-x:auto;white-space:pre;line-height:1.6;
+}
+
+/* ── URL ANATOMY ──────────────────────────── */
+.url-box{
+  font-family:var(--mono);font-size:.88rem;
+  background:rgba(0,0,0,.4);border-radius:12px;
+  padding:16px 20px;display:flex;flex-wrap:wrap;
+  gap:0;align-items:center;line-height:2;
+  border:1px solid var(--border);margin-bottom:20px;
+}
+.url-segment{
+  padding:2px 6px;border-radius:5px;cursor:pointer;
+  transition:.2s;position:relative;
+}
+.url-segment:hover{filter:brightness(1.3);}
+.url-segment.scheme{background:rgba(77,171,247,.2);color:var(--blue);}
+.url-segment.domain{background:rgba(0,208,132,.2);color:var(--green);}
+.url-segment.path{background:rgba(255,159,67,.2);color:var(--orange);}
+.url-segment.query{background:rgba(177,151,252,.2);color:var(--purple);}
+.url-segment.value{background:rgba(255,196,71,.2);color:var(--gold);}
+
+.url-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:.78rem;}
+.leg-dot{width:10px;height:10px;border-radius:3px;}
+
+.url-explain{
+  background:var(--dim);border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;font-size:.85rem;
+  min-height:44px;transition:.2s;
+}
+
+/* ── SPA vs MPA ───────────────────────────── */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.compare-col{background:var(--dim);border-radius:14px;padding:18px;border:1px solid var(--border);}
+.compare-col h3{font-family:var(--mono);font-size:.82rem;font-weight:700;margin-bottom:14px;color:#fff;}
+.compare-col.spa{border-top:3px solid var(--green);}
+.compare-col.mpa{border-top:3px solid var(--blue);}
+
+.page-sim{
+  background:rgba(0,0,0,.4);border-radius:10px;
+  padding:12px;min-height:100px;position:relative;overflow:hidden;
+}
+.page-bar{
+  height:10px;background:rgba(255,255,255,.07);
+  border-radius:5px;margin-bottom:8px;
+}
+.page-bar.top{width:60%;background:rgba(0,208,132,.2);}
+.sim-content{height:50px;display:flex;gap:6px;}
+.sim-block{background:rgba(255,255,255,.06);border-radius:6px;flex:1;}
+.sim-block.hi{background:rgba(0,208,132,.15);}
+
+.flash-overlay{
+  position:absolute;inset:0;background:#fff;
+  opacity:0;pointer-events:none;border-radius:10px;
+}
+
+.spa-nav{display:flex;gap:6px;margin-bottom:8px;}
+.spa-link{
+  font-family:var(--mono);font-size:.68rem;padding:3px 9px;
+  border-radius:5px;background:var(--dim);color:var(--muted);
+  cursor:pointer;border:1px solid var(--border);
+}
+.spa-link.act{background:rgba(0,208,132,.2);color:var(--green);border-color:var(--green);}
+.spa-link:hover{color:var(--text);}
+
+.compare-list{list-style:none;margin-top:12px;}
+.compare-list li{
+  font-size:.8rem;padding:5px 0;color:var(--muted);
+  border-bottom:1px solid rgba(255,255,255,.04);
+  display:flex;align-items:flex-start;gap:6px;
+}
+.compare-list li::before{content:'•';color:var(--green);font-weight:900;flex-shrink:0;}
+.compare-col.mpa .compare-list li::before{color:var(--blue);}
+
+/* ── LIVE API ─────────────────────────────── */
+.api-panel{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.req-panel,.res-panel{
+  background:rgba(0,0,0,.4);border-radius:12px;
+  padding:16px;border:1px solid var(--border);
+}
+.panel-label{
+  font-family:var(--mono);font-size:.68rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;
+  margin-bottom:10px;
+}
+.req-panel .panel-label{color:var(--blue);}
+.res-panel .panel-label{color:var(--green);}
+.json-block{
+  font-family:var(--mono);font-size:.72rem;
+  line-height:1.7;white-space:pre-wrap;
+  min-height:120px;
+}
+.loading-dots span{animation:blink 1.2s ease-in-out infinite;}
+.loading-dots span:nth-child(2){animation-delay:.2s;}
+.loading-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+
+.header-table{width:100%;border-collapse:collapse;margin-top:10px;}
+.header-table td{
+  font-family:var(--mono);font-size:.72rem;padding:5px 8px;
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+.header-table td:first-child{color:var(--muted);width:40%;}
+.header-table td:last-child{color:var(--gold);}
+
+/* ── RESPONSIVE ───────────────────────────── */
+@media(max-width:640px){
+  .tabs{padding:0 16px;}
+  .section{padding:20px 16px;}
+  .api-panel,.compare-grid{grid-template-columns:1fr;}
+  .cs-flow{gap:4px;}
+  .arr-svg{width:36px;}
+  .hero-title{font-size:1.9rem;}
+}
+
+/* ── SCROLLBAR ────────────────────────────── */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">🟢 Finance Kids <span class="badge">DEV DEMO</span></div>
+  <div class="header-tag">Tema 1 · Arquitectura Web + Protocolos</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Demostración técnica interactiva</div>
+  <div class="hero-title">¿Cómo funciona <span>Finance Kids</span><br>por dentro?</div>
+  <div class="hero-sub">Explora cómo el cliente (tu celular), el servidor y la base de datos se comunican para que la app funcione.</div>
+  <div class="pill-row">
+    <div class="pill">Cliente-Servidor</div>
+    <div class="pill">HTTP / HTTPS</div>
+    <div class="pill">Verbos HTTP</div>
+    <div class="pill">Códigos de estado</div>
+    <div class="pill">Headers</div>
+    <div class="pill">URLs & URIs</div>
+    <div class="pill">SPA vs MPA</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('cliente')">🖥️ Cliente-Servidor</button>
+  <button class="tab" onclick="showTab('verbos')">📡 Verbos HTTP</button>
+  <button class="tab" onclick="showTab('status')">🔢 Códigos de estado</button>
+  <button class="tab" onclick="showTab('devtools')">🔍 DevTools</button>
+  <button class="tab" onclick="showTab('urls')">🔗 URLs & Headers</button>
+  <button class="tab" onclick="showTab('spa')">⚡ SPA vs MPA</button>
+</div>
+
+<!-- ══ 1. CLIENTE SERVIDOR ══ -->
+<div class="section active" id="tab-cliente">
+  <div class="section-title">🖥️ Modelo Cliente-Servidor en Finance Kids</div>
+  <div class="section-sub">Cuando abres Finance Kids y cargas tu lección, esto es exactamente lo que pasa entre bastidores.</div>
+
+  <div class="card">
+    <div class="card-title">Flujo de comunicación</div>
+    <div class="cs-flow" id="cs-flow">
+
+      <div class="cs-box client">
+        <div class="cs-icon">📱</div>
+        <div class="cs-label" style="color:var(--blue)">Cliente</div>
+        <div class="cs-sub">Tu celular / navegador<br>Finance Kids App</div>
+      </div>
+
+      <div class="arrow-wrap" id="arr1">
+        <div class="arrow-line req">
+          <svg class="arr-svg" viewBox="0 0 60 16"><line x1="0" y1="8" x2="52" y2="8" stroke="#4dabf7" stroke-width="2"/><polygon points="52,4 60,8 52,12" fill="#4dabf7"/></svg>
+          GET /api/lessons/3
+        </div>
+        <div class="arrow-line res">
+          <svg class="arr-svg" viewBox="0 0 60 16"><polygon points="8,4 0,8 8,12" fill="#00d084"/><line x1="8" y1="8" x2="60" y2="8" stroke="#00d084" stroke-width="2"/></svg>
+          200 OK + JSON
+        </div>
+      </div>
+
+      <div class="cs-box server">
+        <div class="cs-icon">⚙️</div>
+        <div class="cs-label" style="color:var(--green)">Servidor</div>
+        <div class="cs-sub">API REST<br>Node.js / Express</div>
+      </div>
+
+      <div class="arrow-wrap" id="arr2">
+        <div class="arrow-line req">
+          <svg class="arr-svg" viewBox="0 0 60 16"><line x1="0" y1="8" x2="52" y2="8" stroke="#4dabf7" stroke-width="2"/><polygon points="52,4 60,8 52,12" fill="#4dabf7"/></svg>
+          SELECT * lessons
+        </div>
+        <div class="arrow-line res">
+          <svg class="arr-svg" viewBox="0 0 60 16"><polygon points="8,4 0,8 8,12" fill="#b197fc"/><line x1="8" y1="8" x2="60" y2="8" stroke="#b197fc" stroke-width="2"/></svg>
+          Rows returned
+        </div>
+      </div>
+
+      <div class="cs-box db">
+        <div class="cs-icon">🗄️</div>
+        <div class="cs-label" style="color:var(--purple)">Base de Datos</div>
+        <div class="cs-sub">PostgreSQL<br>Lecciones, usuarios</div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="demo-btn" onclick="animateRequest()">▶ Simular petición GET</button>
+      <button class="demo-btn secondary" onclick="animateLogin()">🔐 Simular Login (POST)</button>
+    </div>
+
+    <div id="anim-log" style="margin-top:14px;font-family:var(--mono);font-size:.75rem;min-height:52px;color:var(--muted);"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">HTTP vs HTTPS en Finance Kids</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.3);border-radius:10px;padding:14px;">
+        <div style="font-weight:900;color:var(--red);font-size:.9rem;margin-bottom:6px;">❌ HTTP · Puerto 80</div>
+        <div style="font-size:.78rem;color:var(--muted);line-height:1.5;">Los datos del usuario (contraseñas, progreso) viajan sin cifrar. <strong style="color:var(--red)">Inaceptable</strong> para Finance Kids que maneja datos de menores.</div>
+        <div style="font-family:var(--mono);font-size:.7rem;color:var(--red);margin-top:8px;padding:6px;background:rgba(0,0,0,.3);border-radius:6px;">http://financekids.com ⚠️</div>
+      </div>
+      <div style="background:rgba(0,208,132,.08);border:1px solid rgba(0,208,132,.3);border-radius:10px;padding:14px;">
+        <div style="font-weight:900;color:var(--green);font-size:.9rem;margin-bottom:6px;">✅ HTTPS · Puerto 443</div>
+        <div style="font-size:.78rem;color:var(--muted);line-height:1.5;">Cifrado TLS/SSL. Datos del menor completamente protegidos. <strong style="color:var(--green)">Obligatorio</strong> por el Marco Legal del proyecto.</div>
+        <div style="font-family:var(--mono);font-size:.7rem;color:var(--green);margin-top:8px;padding:6px;background:rgba(0,0,0,.3);border-radius:6px;">https://financekids.com 🔒</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 2. VERBOS HTTP ══ -->
+<div class="section" id="tab-verbos">
+  <div class="section-title">📡 Verbos HTTP en Finance Kids</div>
+  <div class="section-sub">Cada acción que hace un usuario en la app corresponde a un verbo HTTP diferente. Haz clic en cada uno para ver cómo aplica.</div>
+
+  <div class="card">
+    <div class="verb-grid">
+      <div class="verb-badge GET" onclick="showVerb('GET')">GET</div>
+      <div class="verb-badge POST" onclick="showVerb('POST')">POST</div>
+      <div class="verb-badge PUT" onclick="showVerb('PUT')">PUT</div>
+      <div class="verb-badge DELETE" onclick="showVerb('DELETE')">DELETE</div>
+      <div class="verb-badge PATCH" onclick="showVerb('PATCH')">PATCH</div>
+    </div>
+    <div class="verb-detail" id="verb-detail"></div>
+  </div>
+</div>
+
+<!-- ══ 3. STATUS CODES ══ -->
+<div class="section" id="tab-status">
+  <div class="section-title">🔢 Códigos de Estado HTTP</div>
+  <div class="section-sub">Cuando Finance Kids hace una petición, el servidor responde con un código. Haz clic en cualquiera para ver qué significa en el contexto de la app.</div>
+
+  <div class="card">
+    <div class="status-grid">
+      <div class="status-card s2" onclick="showStatus(200)"><div class="status-num">200</div><div class="status-name">OK</div></div>
+      <div class="status-card s2" onclick="showStatus(201)"><div class="status-num">201</div><div class="status-name">Created</div></div>
+      <div class="status-card s3" onclick="showStatus(304)"><div class="status-num">304</div><div class="status-name">Not Modified</div></div>
+      <div class="status-card s4" onclick="showStatus(400)"><div class="status-num">400</div><div class="status-name">Bad Request</div></div>
+      <div class="status-card s4" onclick="showStatus(401)"><div class="status-num">401</div><div class="status-name">Unauthorized</div></div>
+      <div class="status-card s4" onclick="showStatus(403)"><div class="status-num">403</div><div class="status-name">Forbidden</div></div>
+      <div class="status-card s4" onclick="showStatus(404)"><div class="status-num">404</div><div class="status-name">Not Found</div></div>
+      <div class="status-card s5" onclick="showStatus(500)"><div class="status-num">500</div><div class="status-name">Server Error</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- popup + overlay -->
+<div class="overlay" id="overlay" onclick="closeStatus()"></div>
+<div class="status-popup" id="status-popup">
+  <button class="btn-close" onclick="closeStatus()">✕</button>
+  <div class="sp-code" id="sp-code"></div>
+  <div class="sp-name" id="sp-name"></div>
+  <div class="sp-desc" id="sp-desc"></div>
+  <div class="sp-example" id="sp-example"></div>
+</div>
+
+<!-- ══ 4. DEVTOOLS ══ -->
+<div class="section" id="tab-devtools">
+  <div class="section-title">🔍 DevTools – Pestaña Network</div>
+  <div class="section-sub">Así se ven las peticiones HTTP de Finance Kids en las herramientas de desarrollo del navegador. Haz clic en cualquier fila para ver los detalles.</div>
+
+  <div class="card">
+    <div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="demo-btn" onclick="loadDevtools()">▶ Simular carga de la app</button>
+      <button class="demo-btn secondary" onclick="clearDevtools()">🗑 Limpiar</button>
+    </div>
+
+    <div class="devtools">
+      <div class="devtools-bar">
+        <div class="devtools-dot" style="background:#ff5f57"></div>
+        <div class="devtools-dot" style="background:#febc2e"></div>
+        <div class="devtools-dot" style="background:#28c840"></div>
+        <div class="devtools-tabs">
+          <div class="devtools-tab">Elements</div>
+          <div class="devtools-tab act">Network</div>
+          <div class="devtools-tab">Console</div>
+          <div class="devtools-tab">Sources</div>
+        </div>
+      </div>
+      <div class="dt-toolbar">
+        <input class="dt-filter" placeholder="Filter" id="dt-filter" oninput="filterRows()">
+        <button class="dt-btn">All</button>
+        <button class="dt-btn">XHR</button>
+        <button class="dt-btn">JS</button>
+        <button class="dt-btn">CSS</button>
+      </div>
+      <div class="dt-header">
+        <div>Name</div><div>Method</div><div>Status</div><div>Type</div><div>Time</div>
+      </div>
+      <div class="dt-rows" id="dt-rows">
+        <div style="padding:20px;text-align:center;font-size:.78rem;color:var(--muted);">Haz clic en "Simular carga" para ver las peticiones</div>
+      </div>
+      <div class="dt-detail" id="dt-detail">
+        <div class="dt-detail-tabs">
+          <div class="dt-dtab act" onclick="switchDtTab('headers',this)">Headers</div>
+          <div class="dt-dtab" onclick="switchDtTab('preview',this)">Preview</div>
+          <div class="dt-dtab" onclick="switchDtTab('response',this)">Response</div>
+        </div>
+        <div class="dt-code" id="dt-code-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 5. URLS & HEADERS ══ -->
+<div class="section" id="tab-urls">
+  <div class="section-title">🔗 URLs, URIs & Headers</div>
+  <div class="section-sub">Anatomía de la URL de la API de Finance Kids y los headers más importantes. Haz clic en cada segmento de la URL.</div>
+
+  <div class="card">
+    <div class="card-title">Anatomía de una URL de Finance Kids</div>
+    <div class="url-box">
+      <span class="url-segment scheme" onclick="explainUrl('scheme')">https://</span><span class="url-segment domain" onclick="explainUrl('domain')">api.financekids.com</span><span class="url-segment path" onclick="explainUrl('path')">/v1/lessons/3</span><span class="url-segment query" onclick="explainUrl('query')">?edad=</span><span class="url-segment value" onclick="explainUrl('value')">15</span><span class="url-segment query" onclick="explainUrl('query'">&nivel=</span><span class="url-segment value" onclick="explainUrl('value')">basico</span>
+    </div>
+    <div class="url-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(77,171,247,.5)"></div><span style="color:var(--blue)">Protocolo</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(0,208,132,.5)"></div><span style="color:var(--green)">Dominio</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(255,159,67,.5)"></div><span style="color:var(--orange)">Path (recurso)</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(177,151,252,.5)"></div><span style="color:var(--purple)">Query key</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(255,196,71,.5)"></div><span style="color:var(--gold)">Query value</span></div>
+    </div>
+    <div class="url-explain" id="url-explain">👆 Haz clic en cualquier parte de la URL para ver su explicación</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Headers importantes en Finance Kids</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:14px;border:1px solid var(--border);">
+        <div style="font-family:var(--mono);font-size:.72rem;color:var(--blue);margin-bottom:8px;font-weight:700;">REQUEST HEADERS</div>
+        <table class="header-table">
+          <tr><td>Content-Type</td><td>application/json</td></tr>
+          <tr><td>Authorization</td><td>Bearer eyJhbGci…</td></tr>
+          <tr><td>Accept</td><td>application/json</td></tr>
+          <tr><td>Accept-Language</td><td>es-CO, es;q=0.9</td></tr>
+          <tr><td>User-Agent</td><td>FinanceKidsApp/2.1</td></tr>
+        </table>
+      </div>
+      <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:14px;border:1px solid var(--border);">
+        <div style="font-family:var(--mono);font-size:.72rem;color:var(--green);margin-bottom:8px;font-weight:700;">RESPONSE HEADERS</div>
+        <table class="header-table">
+          <tr><td>Content-Type</td><td>application/json</td></tr>
+          <tr><td>Status</td><td style="color:var(--green)">200 OK</td></tr>
+          <tr><td>Cache-Control</td><td>max-age=3600</td></tr>
+          <tr><td>X-RateLimit</td><td>100/hora</td></tr>
+          <tr><td>Strict-Transport</td><td>max-age=31536000</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 6. SPA vs MPA ══ -->
+<div class="section" id="tab-spa">
+  <div class="section-title">⚡ SPA vs MPA</div>
+  <div class="section-sub">Finance Kids es una SPA (Single Page Application). Aquí puedes ver la diferencia visual en tiempo real.</div>
+
+  <div class="card">
+    <div class="compare-grid">
+      <!-- SPA -->
+      <div class="compare-col spa">
+        <h3>⚡ SPA · Finance Kids</h3>
+        <div class="spa-nav">
+          <div class="spa-link act" onclick="spaNav(this,'inicio')">Inicio</div>
+          <div class="spa-link" onclick="spaNav(this,'lección')">Lección</div>
+          <div class="spa-link" onclick="spaNav(this,'perfil')">Perfil</div>
+        </div>
+        <div class="page-sim" id="spa-sim">
+          <div class="page-bar top"></div>
+          <div class="sim-content">
+            <div class="sim-block hi"></div>
+            <div class="sim-block"></div>
+          </div>
+          <div style="font-family:var(--mono);font-size:.68rem;color:var(--green);margin-top:8px;" id="spa-status">✅ Vista: Inicio — sin recarga de página</div>
+          <div class="flash-overlay" id="spa-flash"></div>
+        </div>
+        <ul class="compare-list">
+          <li>El navegador carga el HTML una sola vez</li>
+          <li>JavaScript cambia el contenido dinámicamente</li>
+          <li>Navegación instantánea, sin parpadeos</li>
+          <li>Ideal para apps móviles como Finance Kids</li>
+          <li>React, Vue o Angular gestionan las vistas</li>
+        </ul>
+      </div>
+
+      <!-- MPA -->
+      <div class="compare-col mpa">
+        <h3>📄 MPA · Web tradicional</h3>
+        <div class="spa-nav">
+          <div class="spa-link act" onclick="mpaNav(this,'inicio')">Inicio</div>
+          <div class="spa-link" onclick="mpaNav(this,'lección')">Lección</div>
+          <div class="spa-link" onclick="mpaNav(this,'perfil')">Perfil</div>
+        </div>
+        <div class="page-sim" id="mpa-sim">
+          <div class="page-bar top"></div>
+          <div class="sim-content">
+            <div class="sim-block hi"></div>
+            <div class="sim-block"></div>
+          </div>
+          <div style="font-family:var(--mono);font-size:.68rem;color:var(--blue);margin-top:8px;" id="mpa-status">🔄 Vista: Inicio — página completa cargada</div>
+          <div class="flash-overlay" id="mpa-flash"></div>
+        </div>
+        <ul class="compare-list" style="--dot-color:var(--blue)">
+          <li>Cada clic carga una página HTML nueva del servidor</li>
+          <li>Parpadeo visible en cada navegación</li>
+          <li>Mayor carga en el servidor y en la red</li>
+          <li>Más simple de implementar al inicio</li>
+          <li>Ej: sitios institucionales, blogs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── TABS ─────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── ANIMATE CLIENT-SERVER ─────────────
+function animateRequest() {
+  const log = document.getElementById('anim-log');
+  const steps = [
+    {t:0,   msg:'📱 Cliente envía: <span style="color:var(--blue)">GET /api/lessons/3 HTTP/1.1</span>'},
+    {t:600, msg:'📡 Header → Authorization: Bearer eyJhbG… <span style="color:var(--muted)">(token JWT)</span>'},
+    {t:1200,msg:'⚙️ Servidor recibe request, valida token JWT…'},
+    {t:1900,msg:'🗄️ DB Query: <span style="color:var(--purple)">SELECT * FROM lessons WHERE id=3</span>'},
+    {t:2600,msg:'✅ Servidor responde: <span style="color:var(--green)">200 OK</span> + JSON con la lección'},
+    {t:3300,msg:'📱 Finance Kids renderiza la lección en pantalla 🎉'},
+  ];
+  log.innerHTML = '';
+  steps.forEach(s => setTimeout(() => { log.innerHTML += s.msg + '<br>'; }, s.t));
+}
+function animateLogin() {
+  const log = document.getElementById('anim-log');
+  const steps = [
+    {t:0,   msg:'📱 Cliente envía: <span style="color:var(--green)">POST /api/auth/login HTTP/1.1</span>'},
+    {t:600, msg:'📦 Body: <span style="color:var(--gold)">{"email":"juan@…","password":"****"}</span>'},
+    {t:1200,msg:'⚙️ Servidor verifica credenciales en DB…'},
+    {t:1900,msg:'🔐 Genera token JWT firmado…'},
+    {t:2600,msg:'✅ Responde: <span style="color:var(--green)">200 OK</span> + <span style="color:var(--gold)">{"token":"eyJhbGci…"}</span>'},
+    {t:3300,msg:'📱 App guarda el token y redirige al home 🏠'},
+  ];
+  log.innerHTML = '';
+  steps.forEach(s => setTimeout(() => { log.innerHTML += s.msg + '<br>'; }, s.t));
+}
+
+// ── VERBOS ───────────────────────────
+const verbData = {
+  GET: {
+    color:'var(--blue)', emoji:'📥',
+    title:'GET – Obtener datos',
+    desc:'Se usa para <strong>leer</strong> información. No modifica nada en el servidor.',
+    usecases:['Cargar la lista de lecciones disponibles','Ver el perfil del usuario','Obtener el ranking de la semana'],
+    code:`GET /api/v1/lessons?edad=15&nivel=basico HTTP/1.1\nHost: api.financekids.com\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9...\nAccept: application/json\n\n<span class="cmt">// Respuesta del servidor:</span>\n<span class="ok">HTTP/1.1 200 OK</span>\nContent-Type: application/json\n\n{\n  <span class="kw">"lessons"</span>: [\n    { <span class="kw">"id"</span>: <span class="num">3</span>, <span class="kw">"titulo"</span>: <span class="str">"Ahorrar & Gastar"</span>, <span class="kw">"xp"</span>: <span class="num">20</span> }\n  ]\n}`
+  },
+  POST: {
+    color:'var(--green)', emoji:'📤',
+    title:'POST – Crear nuevo recurso',
+    desc:'Se usa para <strong>crear</strong> algo nuevo. Envía datos en el cuerpo del request.',
+    usecases:['Registrar un nuevo usuario en Finance Kids','Guardar el resultado de una lección completada','Crear un nuevo comentario en el foro'],
+    code:`POST /api/v1/progress HTTP/1.1\nHost: api.financekids.com\nContent-Type: application/json\nAuthorization: Bearer eyJhbGci…\n\n{\n  <span class="kw">"usuario_id"</span>: <span class="num">42</span>,\n  <span class="kw">"leccion_id"</span>: <span class="num">3</span>,\n  <span class="kw">"correctas"</span>: <span class="num">5</span>,\n  <span class="kw">"xp_ganados"</span>: <span class="num">50</span>\n}\n\n<span class="ok">HTTP/1.1 201 Created</span>\n{ <span class="kw">"id"</span>: <span class="num">189</span>, <span class="kw">"mensaje"</span>: <span class="str">"Progreso guardado"</span> }`
+  },
+  PUT: {
+    color:'var(--orange)', emoji:'✏️',
+    title:'PUT – Reemplazar recurso completo',
+    desc:'Se usa para <strong>actualizar completamente</strong> un recurso existente.',
+    usecases:['Actualizar todos los datos del perfil de usuario','Reemplazar la configuración completa de notificaciones'],
+    code:`PUT /api/v1/users/42 HTTP/1.1\nHost: api.financekids.com\nContent-Type: application/json\nAuthorization: Bearer eyJhbGci…\n\n{\n  <span class="kw">"nombre"</span>: <span class="str">"Juan García"</span>,\n  <span class="kw">"edad"</span>: <span class="num">15</span>,\n  <span class="kw">"ciudad"</span>: <span class="str">"Bogotá"</span>,\n  <span class="kw">"avatar"</span>: <span class="str">"owl_green"</span>\n}\n\n<span class="ok">HTTP/1.1 200 OK</span>\n{ <span class="kw">"actualizado"</span>: <span class="num">true</span> }`
+  },
+  DELETE: {
+    color:'var(--red)', emoji:'🗑️',
+    title:'DELETE – Eliminar recurso',
+    desc:'Se usa para <strong>eliminar</strong> un recurso del servidor.',
+    usecases:['Eliminar la cuenta del usuario','Borrar un progreso registrado por error','Eliminar una notificación vista'],
+    code:`DELETE /api/v1/users/42 HTTP/1.1\nHost: api.financekids.com\nAuthorization: Bearer eyJhbGci…\n\n<span class="cmt">// No lleva body generalmente</span>\n\n<span class="ok">HTTP/1.1 200 OK</span>\n{ <span class="kw">"mensaje"</span>: <span class="str">"Cuenta eliminada"</span>,\n  <span class="kw">"datos_borrados"</span>: <span class="num">true</span> }\n\n<span class="cmt">// O también puede responder:</span>\n<span class="ok">HTTP/1.1 204 No Content</span>`
+  },
+  PATCH: {
+    color:'var(--purple)', emoji:'🔧',
+    title:'PATCH – Actualizar parcialmente',
+    desc:'Se usa para <strong>modificar solo un campo</strong> de un recurso, sin enviar todo.',
+    usecases:['Actualizar solo la racha de días del usuario','Cambiar únicamente el avatar','Marcar una notificación como leída'],
+    code:`PATCH /api/v1/users/42 HTTP/1.1\nHost: api.financekids.com\nContent-Type: application/json\nAuthorization: Bearer eyJhbGci…\n\n{\n  <span class="kw">"racha_dias"</span>: <span class="num">7</span>\n  <span class="cmt">// Solo actualizamos este campo,</span>\n  <span class="cmt">// el resto queda igual</span>\n}\n\n<span class="ok">HTTP/1.1 200 OK</span>\n{ <span class="kw">"racha_dias"</span>: <span class="num">7</span> }`
+  }
+};
+function showVerb(v) {
+  const d = verbData[v];
+  const detail = document.getElementById('verb-detail');
+  detail.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <span style="font-size:1.6rem">${d.emoji}</span>
+      <strong style="color:${d.color};font-size:1rem">${d.title}</strong>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:8px;">${d.desc}</p>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:8px;"><strong style="color:var(--text)">En Finance Kids se usa para:</strong><br>
+    ${d.usecases.map(u=>`• ${u}`).join('<br>')}</div>
+    <pre>${d.code}</pre>`;
+  detail.classList.add('show');
+  document.querySelectorAll('.verb-badge').forEach(b=>b.style.transform='');
+  document.querySelector('.verb-badge.'+v).style.transform='scale(1.08)';
+}
+
+// ── STATUS CODES ──────────────────────
+const statusData = {
+  200:{name:'OK',color:'var(--green)',desc:'La petición fue exitosa. Finance Kids recibe los datos que pedía (lecciones, perfil, etc.) y los muestra al usuario.',example:'GET /api/lessons → 200 OK + datos de la lección'},
+  201:{name:'Created',color:'var(--green)',desc:'Se creó un nuevo recurso exitosamente. Ocurre cuando un usuario completa su registro o guarda su progreso por primera vez.',example:'POST /api/users → 201 Created + {id: 42}'},
+  304:{name:'Not Modified',color:'var(--gold)',desc:'Los datos no cambiaron desde la última vez que se pidieron. El navegador usa la copia en caché. Ahorra ancho de banda.',example:'GET /api/lessons → 304 (usa caché local)'},
+  400:{name:'Bad Request',color:'var(--red)',desc:'La petición está mal formada. Ej: el usuario envió un formulario con campos vacíos o con formato incorrecto.',example:'POST /api/auth → 400 Bad Request: "email inválido"'},
+  401:{name:'Unauthorized',color:'var(--red)',desc:'El usuario no está autenticado. Ocurre cuando el token JWT expiró o no se envió. Finance Kids redirige al login.',example:'GET /api/progress → 401: "Token requerido"'},
+  403:{name:'Forbidden',color:'var(--red)',desc:'El usuario está autenticado pero no tiene permiso para esa acción. Ej: un usuario quiere ver datos de otro.',example:'GET /api/users/99 → 403: "Sin permiso"'},
+  404:{name:'Not Found',color:'var(--red)',desc:'El recurso no existe. Ej: se pide una lección con un ID que no está en la base de datos.',example:'GET /api/lessons/999 → 404: "Lección no encontrada"'},
+  500:{name:'Internal Server Error',color:'var(--orange)',desc:'Error inesperado en el servidor. Puede ser un bug en el código de la API, fallo de base de datos, etc. El equipo de dev recibe una alerta.',example:'POST /api/progress → 500: "Error interno"'},
+};
+function showStatus(code) {
+  const s = statusData[code];
+  document.getElementById('sp-code').style.color = s.color;
+  document.getElementById('sp-code').textContent = code;
+  document.getElementById('sp-name').textContent = s.name;
+  document.getElementById('sp-desc').textContent = s.desc;
+  document.getElementById('sp-example').textContent = '→ ' + s.example;
+  document.getElementById('status-popup').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeStatus() {
+  document.getElementById('status-popup').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ── DEVTOOLS ──────────────────────────
+const devtoolsRows = [
+  {name:'login',method:'POST',status:200,statusOk:true,type:'fetch',time:'312ms',
+   headers:`Request URL: https://api.financekids.com/v1/auth/login\nRequest Method: POST\nStatus Code: 200 OK\n\nRequest Headers:\n  Content-Type: application/json\n  User-Agent: FinanceKidsApp/2.1\n\nRequest Body:\n  {"email":"juan@correo.com","password":"****"}`,
+   preview:`{\n  "token": "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX...",\n  "usuario": { "id": 42, "nombre": "Juan", "xp": 120 }\n}`,
+   response:`HTTP/1.1 200 OK\nContent-Type: application/json\n\n{"token":"eyJhbGciOiJIUzI1NiJ9...","usuario":{"id":42,"nombre":"Juan","xp":120,"racha":3}}`},
+  {name:'lessons?edad=15',method:'GET',status:200,statusOk:true,type:'fetch',time:'198ms',
+   headers:`Request URL: https://api.financekids.com/v1/lessons?edad=15&nivel=basico\nRequest Method: GET\nStatus Code: 200 OK\n\nRequest Headers:\n  Authorization: Bearer eyJhbGci…\n  Accept: application/json`,
+   preview:`{\n  "total": 6,\n  "lessons": [\n    { "id": 3, "titulo": "Ahorrar & Gastar", "xp": 20, "desbloqueada": true },\n    { "id": 4, "titulo": "Presupuesto", "xp": 25, "desbloqueada": false }\n  ]\n}`,
+   response:`HTTP/1.1 200 OK\nContent-Type: application/json\n\n{"total":6,"lessons":[{"id":3,"titulo":"Ahorrar & Gastar","xp":20},{"id":4,"titulo":"Presupuesto","xp":25}]}`},
+  {name:'main.js',method:'GET',status:200,statusOk:true,type:'script',time:'45ms',headers:'Request URL: https://financekids.com/static/js/main.js\nStatus: 200 OK',preview:'// Finance Kids React Bundle v2.1\n// Minified — 248kb',response:'/* minified */'},
+  {name:'styles.css',method:'GET',status:304,statusOk:true,type:'stylesheet',time:'12ms',headers:'Request URL: https://financekids.com/static/css/styles.css\nStatus: 304 Not Modified\nCache-Control: max-age=86400',preview:'(servido desde caché local)',response:'(sin body — 304 Not Modified)'},
+  {name:'progress/42',method:'POST',status:201,statusOk:true,type:'fetch',time:'145ms',
+   headers:`Request URL: https://api.financekids.com/v1/progress\nRequest Method: POST\nStatus Code: 201 Created\n\nAuthorization: Bearer eyJhbGci…`,
+   preview:`{ "id": 189, "xp_ganados": 50, "nueva_racha": 4 }`,
+   response:`HTTP/1.1 201 Created\n{"id":189,"xp_ganados":50,"nueva_racha":4}`},
+  {name:'lessons/999',method:'GET',status:404,statusOk:false,type:'fetch',time:'89ms',
+   headers:`Request URL: https://api.financekids.com/v1/lessons/999\nRequest Method: GET\nStatus Code: 404 Not Found`,
+   preview:`{ "error": "Lección no encontrada", "code": 404 }`,
+   response:`HTTP/1.1 404 Not Found\n{"error":"Lección no encontrada","code":404}`},
+];
+let currentDtRow = null;
+let currentDtTab = 'headers';
+let dtRowEls = [];
+
+function loadDevtools() {
+  const container = document.getElementById('dt-rows');
+  container.innerHTML = '';
+  dtRowEls = [];
+  devtoolsRows.forEach((r,i) => {
+    const el = document.createElement('div');
+    el.className = 'dt-row';
+    el.innerHTML = `
+      <div class="dt-name">${r.name}</div>
+      <div class="dt-method" style="color:${r.method==='GET'?'var(--blue)':r.method==='POST'?'var(--green)':'var(--orange)'}">${r.method}</div>
+      <div class="${r.statusOk?'dt-status-ok':'dt-status-err'}">${r.status}</div>
+      <div class="dt-type">${r.type}</div>
+      <div class="dt-time">${r.time}</div>
+    `;
+    el.style.opacity = '0';
+    el.onclick = () => selectDtRow(i);
+    container.appendChild(el);
+    dtRowEls.push(el);
+    setTimeout(() => { el.style.opacity='1'; el.style.transition='.2s'; }, i * 180);
+  });
+}
+function clearDevtools() {
+  document.getElementById('dt-rows').innerHTML = '<div style="padding:20px;text-align:center;font-size:.78rem;color:var(--muted);">Haz clic en "Simular carga" para ver las peticiones</div>';
+  document.getElementById('dt-detail').classList.remove('show');
+  dtRowEls = [];
+}
+function selectDtRow(i) {
+  dtRowEls.forEach(el => el.classList.remove('selected'));
+  dtRowEls[i].classList.add('selected');
+  currentDtRow = i;
+  currentDtTab = 'headers';
+  document.querySelectorAll('.dt-dtab').forEach((t,ti) => t.classList.toggle('act', ti===0));
+  showDtContent();
+  document.getElementById('dt-detail').classList.add('show');
+}
+function switchDtTab(tab, el) {
+  currentDtTab = tab;
+  document.querySelectorAll('.dt-dtab').forEach(t => t.classList.remove('act'));
+  el.classList.add('act');
+  showDtContent();
+}
+function showDtContent() {
+  if (currentDtRow === null) return;
+  const r = devtoolsRows[currentDtRow];
+  const map = {headers:r.headers, preview:r.preview, response:r.response};
+  document.getElementById('dt-code-content').textContent = map[currentDtTab];
+}
+function filterRows() {
+  const val = document.getElementById('dt-filter').value.toLowerCase();
+  dtRowEls.forEach((el,i) => {
+    el.style.display = devtoolsRows[i].name.toLowerCase().includes(val) ? '' : 'none';
+  });
+}
+
+// ── URL ANATOMY ───────────────────────
+const urlExplain = {
+  scheme: '🔒 <strong style="color:var(--blue)">Protocolo HTTPS</strong>: Conexión segura y cifrada con TLS. Obligatorio en Finance Kids para proteger los datos de menores de edad. Puerto: <strong>443</strong>.',
+  domain: '🌐 <strong style="color:var(--green)">Dominio</strong>: La dirección del servidor de Finance Kids. <code>api.</code> indica que es el subdominio de la API REST, separado del frontend.',
+  path:   '📂 <strong style="color:var(--orange)">Path / Ruta</strong>: Identifica el recurso específico. <code>/v1/</code> es la versión de la API. <code>lessons/3</code> indica la lección con ID número 3.',
+  query:  '🔎 <strong style="color:var(--purple)">Query Key</strong>: Parámetros de consulta que filtran o modifican el resultado. <code>?edad=</code> y <code>&nivel=</code> son filtros que el servidor usa para devolver contenido apropiado.',
+  value:  '✏️ <strong style="color:var(--gold)">Query Value</strong>: El valor del parámetro. Aquí <code>15</code> es la edad del usuario y <code>basico</code> es el nivel de dificultad deseado.',
+};
+function explainUrl(part) {
+  document.getElementById('url-explain').innerHTML = urlExplain[part];
+}
+
+// ── SPA vs MPA ────────────────────────
+function spaNav(el, view) {
+  document.querySelectorAll('.compare-col.spa .spa-link').forEach(l => l.classList.remove('act'));
+  el.classList.add('act');
+  // No flash, just update content
+  const sim = document.getElementById('spa-sim');
+  document.getElementById('spa-status').innerHTML = `✅ Vista: <strong>${view}</strong> — sin recarga de página`;
+  sim.querySelector('.sim-block.hi').style.background = view==='lección'?'rgba(255,159,67,.3)':view==='perfil'?'rgba(177,151,252,.3)':'rgba(0,208,132,.15)';
+}
+function mpaNav(el, view) {
+  document.querySelectorAll('.compare-col.mpa .spa-link').forEach(l => l.classList.remove('act'));
+  el.classList.add('act');
+  // Flash = full page reload simulation
+  const flash = document.getElementById('mpa-flash');
+  flash.style.transition = 'none';
+  flash.style.opacity = '1';
+  setTimeout(() => {
+    flash.style.transition = 'opacity 0.3s';
+    flash.style.opacity = '0';
+    document.getElementById('mpa-status').innerHTML = `🔄 Vista: <strong>${view}</strong> — página completa cargada`;
+    document.getElementById('mpa-sim').querySelector('.sim-block.hi').style.background = view==='lección'?'rgba(77,171,247,.3)':view==='perfil'?'rgba(255,196,71,.25)':'rgba(77,171,247,.15)';
+  }, 250);
+}
+</script>
+</body>
+</html>
